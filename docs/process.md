@@ -31,6 +31,14 @@ Hyprland 0.56 的 Lua 规则可以起名字，句柄上有 `set_enabled`。同�
 
 逻辑像素是物理分辨率除以缩放。这台屏幕是 2560×1600、缩放 1.33，逻辑尺寸约 1920×1200，62% × 70% 就是 1190×840，和原来那条规则算出来的窗口一致。`resize` 不写 `relative` 时是绝对尺寸。
 
+## 分切时的终端
+
+`Super + Enter` 在分切模式下如果直接打开 kitty，而工作区里没有别的平铺窗口，dwindle 会把这一个窗口拉满整块屏幕。浮动模式可以保持 62% × 70%，分切模式不行。
+
+所以 `terminal.sh` 在 `mode` 为 `tile` 时执行 `kitty --class qiehuan-term`。规则 `qiehuan-tile-term` 只在分切时启用：这个 class 浮动，尺寸是屏幕的 50% × 56%，居中。切回全浮动时这条规则关掉，已打开的 `qiehuan-term` 收成普通的 62% × 70%。再切回分切时，它重新变成半屏浮动，不会被铺满。
+
+玻璃终端仍是 `Super + Shift + Enter`，不走这条规则。
+
 ## 重新加载配置时
 
 `hyprctl reload` 会重新执行 Lua。

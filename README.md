@@ -26,6 +26,15 @@ hl.window_rule({
 
 单个窗口的浮动开关还是原来的 `Super + Alt + Space`，和这个模式开关互不占用。
 
+### 终端
+
+`Super + Enter` 走 `terminal.sh`。
+
+- **全浮动**：普通 kitty，仍是大约 62% × 70%。
+- **分切**：用单独的 class `qiehuan-term` 打开，浮动在屏幕约 50% × 56% 并居中，不铺满显示器。分切里如果它是唯一的平铺窗口，dwindle 会把它拉成全屏，所以这里故意不让它参与平铺。
+
+`Super + Shift + Enter` 的玻璃终端不变。
+
 ## 接入
 
 `layout-mode.lua` 在配置里原来那条全浮动规则的位置加载：
@@ -56,6 +65,7 @@ dofile(os.getenv("HOME") .. "/Documents/qiehuan/layout-mode.lua")
 | 文件 | 作用 |
 | --- | --- |
 | `layout-mode.lua` | 规则、按键、已打开窗口的切换 |
+| `terminal.sh` | `Super + Enter`：按当前模式决定终端尺寸 |
 | `docs/process.md` | 为什么这样做，以及边界 |
 
 设计过程见 [docs/process.md](docs/process.md)。
