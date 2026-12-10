@@ -37,7 +37,9 @@ Hyprland 0.56 的 Lua 规则可以起名字，句柄上有 `set_enabled`。同�
 
 `Super + Enter` 启动的是 `kitty`，class 是 `kitty`。玻璃或原生外观由 `glass-mode` 写在 `glass-choice.lua` 里，匹配的就是这个 class。改成别的 class 会绕开玻璃规则，打开的就是原生终端。
 
-分切时这条全浮动规则关掉，kitty 和浏览器一样交给 dwindle 切开。全浮动时它跟别的窗口一样大约 62% × 70%。
+分切时这条全浮动规则关掉，之后的摆放完全交给 dwindle：新窗口切开的是当前焦点那一块，比例是对半，不保留上一次的切分。窗口移动和切分走 Hyprland 示例里的贝塞尔曲线（控制点 0.05, 0.9 和 0.1, 1.05），`windows` 用 slide，开合用 popin。全浮动时终端跟别的窗口一样大约 62% × 70%。
+
+kitty 默认 `remember_window_size yes`。它如果记得上一次是最大化，新窗口会自己请求最大化，dwindle 就切不开焦点那一块，终端会盖住整个工作区。`~/.config/kitty/kitty.conf` 里要写 `remember_window_size no`。这不是 Hyprland 规则，所以不在这个仓库的 Lua 里。
 
 ## 重新加载配置时
 
