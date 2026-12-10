@@ -3,13 +3,8 @@
 
 local STATE_NAME = "mode"
 local RULE_NAME = "qiehuan-all-float"
-local TERM_RULE = "qiehuan-tile-term"
-local TERM_CLASS = "qiehuan-term"
 local FLOAT_W = 0.62
 local FLOAT_H = 0.70
--- Split mode: Super+Enter must not cover the monitor. Float mode keeps 62%×70%.
-local TILE_TERM_W = 0.50
-local TILE_TERM_H = 0.56
 
 -- These already have their own float rules. The mode switch leaves them alone.
 local STAY_CLASS = {
@@ -102,7 +97,6 @@ local function try_dispatch(dsp)
 end
 
 local rule
-local term_rule
 
 local function rule_spec(enabled)
 	return {
@@ -121,27 +115,6 @@ local function set_rule(enabled)
 		return
 	end
 	rule = hl.window_rule(rule_spec(enabled))
-end
-
--- Only the Super+Enter launcher uses this class, and only in tile mode.
--- A tiled kitty with nothing beside it fills the monitor; this keeps it floating.
-local function term_rule_spec(enabled)
-	return {
-		name = TERM_RULE,
-		enabled = enabled,
-		match = { class = "^" .. TERM_CLASS .. "$" },
-		float = true,
-		size = { "(monitor_w*0.50)", "(monitor_h*0.56)" },
-		center = true,
-	}
-end
-
-local function set_term_rule(enabled)
-	if term_rule and term_rule.set_enabled then
-		term_rule:set_enabled(enabled)
-		return
-	end
-	term_rule = hl.window_rule(term_rule_spec(enabled))
 end
 
 local function place_float(win, frac_w, frac_h)
@@ -172,14 +145,6 @@ end
 local function apply_to_existing(mode)
 	each_normal_window(function(win)
 		unset_fullscreen(win)
-		if win.class == TERM_CLASS then
-			if mode == "tile" then
-				place_float(win, TILE_TERM_W, TILE_TERM_H)
-			else
-				place_float(win, FLOAT_W, FLOAT_H)
-			end
-			return
-		end
 		if mode == "tile" then
 			if win.floating then
 				try_dispatch(hl.dsp.window.float({ window = win, action = "off" }))
@@ -200,7 +165,6 @@ end
 local function apply(mode, opts)
 	opts = opts or {}
 	set_rule(mode == "float")
-	set_term_rule(mode == "tile")
 	if opts.sync_windows then
 		apply_to_existing(mode)
 	end
@@ -216,7 +180,6 @@ local function toggle()
 end
 
 rule = hl.window_rule(rule_spec(read_mode() == "float"))
-term_rule = hl.window_rule(term_rule_spec(read_mode() == "tile"))
 
 -- A reload should keep the saved mode for new windows. Only the tile
 -- side restacks existing windows; float mode must not recenter them.
